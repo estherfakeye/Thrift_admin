@@ -1,0 +1,155 @@
+T<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALLINONE_COLLECTION Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f8faff; }
+    header { background: #d4a5ff; color:#fff; padding:15px; text-align:center; }
+    .container { padding:20px; max-width:1000px; margin:auto; }
+    table { width: 100%; border-collapse: collapse; background:#fff; margin-top:20px; }
+    th, td { border:1px solid #ccc; padding:10px; text-align:left; }
+    th { background: #d4a5ff; color:#fff; }
+    button { padding:5px 10px; border:none; border-radius:5px; cursor:pointer; }
+    .delete-btn { background:red; color:#fff; }
+    #login-form { max-width:400px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.2); }
+    #login-form input { width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ccc; }
+    #login-form button { width:100%; background: #d4a5ff; color:#fff; margin-top:10px; }
+    #logout-btn { background:#555; color:#fff; margin-top:10px; padding:8px 12px; border:none; border-radius:5px; cursor:pointer; }
+     body {
+    background: radial-gradient(circle at top left, #d4a5ff, transparent),
+              radial-gradient(circle at top right, #a5d8ff, transparent),
+              radial-gradient(circle at bottom left, #a5ffd6, transparent),
+              radial-gradient(circle at bottom right, #ffd6e0, transparent);
+  background-blend-mode: screen;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f3e8ff, #e9d5ff); /* Light purple gradient */
+    }
+
+  </style>
+</head>
+<body>
+<header>
+  <h1>ALLINONE_COLLECTION ADMIN PAGE</h1>
+</header>
+
+<div class="container">
+  <!-- Login Form -->
+  <div id="login-form">
+    <h2>Admin Login</h2>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button id="login-btn">Login</button>
+    <p id="login-error" style="color:red;"></p>
+  </div>
+
+  <!-- Orders Table -->
+  <div id="orders-section" style="display:none;">
+    <button id="logout-btn">Logout</button>
+    <table id="orders-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Email</th>
+          <th>Amount (₦)</th>
+          <th>Reference</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // ✅ Your Firebase Config (fixed storageBucket)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCF2ZD-Qtc8LWzf6H2aCk2DyyGkhukrqnI",
+    authDomain: "thrift-store-ab60c.firebaseapp.com",
+    databaseURL: "https://thrift-store-ab60c-default-rtdb.firebaseio.com", 
+    projectId: "thrift-store-ab60c",
+    storageBucket: "thrift-store-ab60c.appspot.com",  // ✅ fixed
+    messagingSenderId: "858859919575",
+    appId: "1:858859919575:web:aa30abf0847e3be5f2f892",
+    measurementId: "G-3Q2D5D1VF1"
+  };
+
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+
+  // ✅ Hardcoded Admin Login
+  const adminEmail = "tiamiyupeter13@gmail.com";   
+  const adminPassword = "pE1ter@zi";            
+
+  const loginBtn = document.getElementById("login-btn");
+  const logoutBtn = document.getElementById("logout-btn");
+  const loginForm = document.getElementById("login-form");
+  const ordersSection = document.getElementById("orders-section");
+  const ordersTable = document.querySelector("#orders-table tbody");
+
+  // Login
+  loginBtn.addEventListener("click", () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const error = document.getElementById("login-error");
+
+    if (email === adminEmail && password === adminPassword) {
+      error.style.color = "green";
+      error.textContent = "Login successful! 🎉";
+      alert("✅ Login successful!");
+      loginForm.style.display = "none";
+      ordersSection.style.display = "block";
+      loadOrders();
+    } else {
+      error.style.color = "red";
+      error.textContent = "❌ Invalid email or password!";
+      alert("❌ Invalid email or password!");
+    }
+  });
+
+  // Logout
+  logoutBtn.addEventListener("click", () => {
+    ordersSection.style.display = "none";
+    loginForm.style.display = "block";
+    document.getElementById("login-error").textContent = "";
+  });
+
+  // Load Orders from Firebase
+  function loadOrders() {
+    firebase.database().ref("orders").on("value", snapshot => {
+      ordersTable.innerHTML = "";
+      let count = 1;
+      snapshot.forEach(orderSnap => {
+        const order = orderSnap.val();
+        const row = `
+          <tr>
+            <td>${count++}</td>
+            <td>${order.email}</td>
+            <td>₦${order.amount}</td>
+            <td>${order.reference}</td>
+            <td>${new Date(order.date).toLocaleString()}</td>
+            <td><button class="delete-btn" onclick="deleteOrder('${orderSnap.key}')">Delete</button></td>
+          </tr>`;
+        ordersTable.innerHTML += row;
+      });
+    });
+  }
+
+  // Delete Order
+  function deleteOrder(key) {
+    firebase.database().ref("orders/" + key).remove();
+    alert("🗑️ Order deleted!");
+  }
+</script>
+
+<footer style="text-align:center; padding:20px;">ALLINONE_COLLECTION © 2025</footer>
+</body>
+</html>
